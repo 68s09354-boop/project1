@@ -1,6 +1,6 @@
-root {
+:root {
   --pearl: #F6FBFE;
-  --surface: rgba(247, 253, 255, 0.90);
+  --surface: rgba(247, 253, 255, 0.92);
   --surface-solid: #FAFEFF;
   --ink: #123247;
   --ink-soft: #4D6D82;
@@ -11,7 +11,7 @@ root {
   --amber: #F09D38;
   --gold: #E5A528;
   --border: rgba(18, 50, 71, 0.12);
-  --shadow-lg: 0 24px 60px rgba(6, 28, 45, 0.30);
+  --shadow-lg: 0 24px 60px rgba(6, 28, 45, 0.32);
   --shadow-md: 0 12px 28px rgba(6, 28, 45, 0.18);
 }
 
@@ -77,12 +77,12 @@ button, canvas {
   display: block;
 }
 
-/* ---------- Ocean Studio Split-Card Login ---------- */
-.login-overlay {
+/* ---------- Overlay Screens (Login & Character Select) ---------- */
+.overlay-screen {
   position: fixed;
   inset: 0;
   z-index: 20;
-  background: radial-gradient(circle at 25% 18%, rgba(114, 224, 245, 0.24), rgba(6, 30, 48, 0.52));
+  background: radial-gradient(circle at 25% 18%, rgba(114, 224, 245, 0.26), rgba(6, 30, 48, 0.56));
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   display: flex;
@@ -92,6 +92,7 @@ button, canvas {
   overflow-y: auto;
 }
 
+/* ---------- Step 1: Login Split Card ---------- */
 .login-shell {
   display: grid;
   grid-template-columns: 1.05fr 1.15fr;
@@ -113,7 +114,7 @@ button, canvas {
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
-  min-height: 460px;
+  min-height: 450px;
 }
 
 .showcase-media {
@@ -124,6 +125,15 @@ button, canvas {
   object-fit: cover;
   z-index: 0;
   pointer-events: none;
+}
+
+.showcase-media.ken-burns {
+  animation: oceanDrift 16s ease-in-out infinite alternate;
+}
+
+@keyframes oceanDrift {
+  0% { transform: scale(1) translate(0, 0); }
+  100% { transform: scale(1.09) translate(-1.5%, -1%); }
 }
 
 .showcase-scrim {
@@ -224,7 +234,7 @@ button, canvas {
 .login-form-pane {
   position: relative;
   z-index: 3;
-  padding: 26px 28px;
+  padding: 28px 30px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -240,6 +250,18 @@ button, canvas {
   padding: 10px 12px;
   font-size: 13px;
   line-height: 1.45;
+  margin-bottom: 14px;
+}
+
+.step-indicator {
+  display: inline-block;
+  align-self: flex-start;
+  background: var(--ocean-light);
+  color: var(--ocean-dark);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 999px;
   margin-bottom: 14px;
 }
 
@@ -287,45 +309,16 @@ button, canvas {
 }
 .field-label.soft { color: var(--ink-soft); }
 
-.avatar-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
-.avatar-card {
-  border: 2px solid #D3E6F0;
-  background: #FFFFFF;
-  border-radius: 18px;
-  padding: 9px 6px;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  transition: transform 0.14s ease, border-color 0.15s, background 0.15s;
-}
-
-.avatar-card span { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
-.avatar-card.selected {
-  border-color: var(--ocean);
-  background: var(--ocean-light);
-  box-shadow: 0 6px 14px rgba(14, 124, 158, 0.20);
-  transform: translateY(-2px);
-}
-.avatar-card.selected span { color: var(--ocean-dark); }
-
 .input-box {
   width: 100%;
-  padding: 11px 14px;
+  padding: 12px 14px;
   border: 2px solid #D0E3EE;
   border-radius: 15px;
   font-size: 15px;
   color: var(--ink);
   background: #FFFFFF;
   outline: none;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
@@ -342,12 +335,12 @@ button, canvas {
 .pin-hint { font-size: 12.5px; color: var(--ink-soft); margin: 12px 0 0; line-height: 1.5; }
 
 .saved-section {
-  margin-top: 14px;
-  padding-top: 12px;
+  margin-top: 16px;
+  padding-top: 14px;
   border-top: 1px dashed #C3DCEB;
 }
 
-.saved-scroll { display: flex; flex-direction: column; gap: 7px; max-height: 136px; overflow-y: auto; }
+.saved-scroll { display: flex; flex-direction: column; gap: 7px; max-height: 148px; overflow-y: auto; }
 .saved-profile-row { display: flex; align-items: center; gap: 6px; }
 
 .saved-profile-item {
@@ -355,7 +348,7 @@ button, canvas {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 12px;
+  padding: 9px 12px;
   border: 1.5px solid #CFE3EE;
   border-radius: 14px;
   background: #FFFFFF;
@@ -364,7 +357,7 @@ button, canvas {
   font-size: 13.5px;
   color: var(--ink);
 }
-.saved-profile-item:hover { background: #EDF8FD; }
+.saved-profile-item:hover { background: #EDF8FD; border-color: var(--ocean); }
 
 .del-profile-btn {
   width: 34px;
@@ -376,6 +369,125 @@ button, canvas {
   font-size: 16px;
   cursor: pointer;
   flex-shrink: 0;
+}
+
+/* ---------- Step 2: Character Selection Screen ---------- */
+.character-shell {
+  width: min(820px, 100%);
+  background: linear-gradient(180deg, #FAFEFF 0%, #EBF6FC 100%);
+  border-radius: 32px;
+  border: 3px solid rgba(255, 255, 255, 0.96);
+  box-shadow: var(--shadow-lg);
+  padding: 28px 30px;
+  text-align: center;
+}
+
+.char-header .step-pill {
+  display: inline-block;
+  background: var(--ocean-light);
+  color: var(--ocean-dark);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 5px 14px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.char-header h2 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  color: var(--ocean-dark);
+}
+
+.char-header p {
+  margin: 0 0 22px;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+
+.character-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.char-select-card {
+  position: relative;
+  background: #FFFFFF;
+  border: 2.5px solid #D3E6F0;
+  border-radius: 24px;
+  padding: 18px 14px 16px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.char-select-card:hover {
+  transform: translateY(-4px);
+  border-color: #77C5DF;
+}
+
+.char-select-card.selected {
+  border-color: var(--ocean);
+  background: linear-gradient(180deg, #FFFFFF 0%, #E3F6FD 100%);
+  box-shadow: 0 14px 28px rgba(14, 124, 158, 0.22);
+  transform: translateY(-5px);
+}
+
+.char-sound-badge {
+  align-self: flex-end;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ocean-dark);
+  background: var(--ocean-light);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.char-art-wrap {
+  width: 120px;
+  height: 100px;
+  margin: 4px 0 8px;
+}
+
+.char-select-card.selected .char-art-wrap svg {
+  animation: swimFloat 2.4s ease-in-out infinite;
+}
+
+.char-select-card h3 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.char-select-card.selected h3 {
+  color: var(--ocean-dark);
+}
+
+.char-trait {
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-bottom: 10px;
+}
+
+.char-food-tag {
+  background: #FFF4DC;
+  color: #9A6310;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 10px;
+}
+
+.char-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  max-width: 520px;
+  margin: 0 auto;
 }
 
 /* ---------- HUD ระหว่างฝึก ---------- */
@@ -793,6 +905,10 @@ input[type="range"] { width: 100%; accent-color: var(--ocean); height: 8px; curs
   .login-showcase { min-height: 210px; padding: 18px 20px; }
   .showcase-art { max-width: 150px; margin: 2px auto; }
   .showcase-copy p { display: none; }
+  .character-grid { grid-template-columns: 1fr; gap: 10px; }
+  .char-select-card { flex-direction: row; text-align: left; padding: 12px 14px; gap: 12px; }
+  .char-art-wrap { width: 72px; height: 60px; margin: 0; flex-shrink: 0; }
+  .char-sound-badge { position: absolute; top: 10px; right: 10px; }
   .top-bar { flex-direction: column; align-items: stretch; }
   .target-card { justify-content: space-between; }
   .right-tools { align-items: flex-end; }

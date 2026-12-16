@@ -73,7 +73,7 @@
       english: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((ch) => ({
         char: ch + ch.toLowerCase(),
         speak: ch,
-        hint: ตัวอักษร ${ch} • ออกเสียง "${ch}",
+        hint: `ตัวอักษร ${ch} • ออกเสียง "${ch}"`,
         lang: 'en-US'
       }))
     };
@@ -427,7 +427,7 @@
     }
 
     // =========================================================================
-    // 7. ขั้นตอนที่ 1 -> ขั้นตอนที่ 2 -> ขั้นตอนที่ 3 (Flow การเข้าใช้งาน)
+    // 7. ขั้นตอนที่ 1 -> ขั้นตอนที่ 2 -> ขั้นตอนที่ 3
     // =========================================================================
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, (m) => ({
@@ -459,7 +459,7 @@
         btn.type = 'button';
         btn.className = 'saved-profile-item';
         const animalName = CURRICULUM.animals[safeAnimal].name;
-        btn.innerHTML = <span><strong>${escapeHtml(stu.name)}</strong> ${stu.classroom ? `(${escapeHtml(stu.classroom)}) : ''} • ${animalName}</span><span class="star-badge">★ ${stu.stars || 0}</span>`;
+        btn.innerHTML = `<span><strong>${escapeHtml(stu.name)}</strong> ${stu.classroom ? `(${escapeHtml(stu.classroom)})` : ''} • ${animalName}</span><span class="star-badge">★ ${stu.stars || 0}</span>`;
         btn.addEventListener('click', () => {
           proceedToCharacterSelect(stu.name, stu.classroom, safeAnimal);
         });
@@ -470,7 +470,7 @@
         del.title = 'ลบโปรไฟล์นี้';
         del.textContent = '×';
         del.addEventListener('click', () => {
-          if (!confirm(ลบข้อมูลของ "${stu.name}" ออกจากเครื่องนี้?)) return;
+          if (!confirm(`ลบข้อมูลของ "${stu.name}" ออกจากเครื่องนี้?`)) return;
           const fresh = loadDB();
           delete fresh[stu.id];
           saveDB(fresh);
@@ -483,7 +483,6 @@
       });
     }
 
-    // ขั้นที่ 1: ลงชื่อเข้าใช้แล้วไปหน้าเลือกสัตว์ทะเล
     function proceedToCharacterSelect(rawName, rawClass, preferredAnimal) {
       const name = (rawName || '').trim();
       const errEl = $('student-err-msg');
@@ -516,7 +515,7 @@
       SoundFX.bubblePop(520);
 
       if ($('char-welcome-title')) {
-        $('char-welcome-title').textContent = สวัสดี ${name}! เลือกเพื่อนสัตว์ทะเลคู่ใจ;
+        $('char-welcome-title').textContent = `สวัสดี ${name}! เลือกเพื่อนสัตว์ทะเลคู่ใจ`;
       }
       document.querySelectorAll('#character-grid .char-select-card').forEach((card) => {
         card.classList.toggle('selected', card.dataset.animal === selectedCharAnimal);
@@ -531,7 +530,6 @@
       }, 180);
     }
 
-    // ขั้นที่ 2: ยืนยันสัตว์ทะเลที่เลือกแล้วเข้าสู่บทเรียน
     function completeLoginAndStart() {
       if (!pendingStudent) return;
       const safeAnimal = normalizeAnimal(selectedCharAnimal);
@@ -569,7 +567,7 @@
       syncHUD();
       syncSettingsUI();
       resetMission();
-      showToast(ดำน้ำไปกับ${CURRICULUM.animals[safeAnimal].name}กันเลย!);
+      showToast(`ดำน้ำไปกับ${CURRICULUM.animals[safeAnimal].name}กันเลย!`);
     }
 
     function recordCompletion() {
@@ -578,7 +576,7 @@
       const stu = db[currentUser.id];
       if (!stu) return;
 
-      const code = ${state.category}:${currentItem().char};
+      const code = `${state.category}:${currentItem().char}`;
       stu.stars = (stu.stars || 0) + 1;
       stu.totalSeconds = Number(((stu.totalSeconds || 0) + state.continuousSec).toFixed(1));
       if (!Array.isArray(stu.mastered)) stu.mastered = [];
@@ -645,9 +643,9 @@
       students.forEach((s) => {
         const safeA = normalizeAnimal(s.animal);
         const cols = [
-          "${String(s.name || '').replace(/"/g, '""')}",
-          "${String(s.classroom || '-').replace(/"/g, '""')}",
-          "${CURRICULUM.animals[safeA].name}",
+          `"${String(s.name || '').replace(/"/g, '""')}"`,
+          `"${String(s.classroom || '-').replace(/"/g, '""')}"`,
+          `"${CURRICULUM.animals[safeA].name}"`,
           s.stars || 0,
           (s.mastered || []).length,
           Number(s.totalSeconds || 0).toFixed(1),
@@ -660,7 +658,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = รายงานฝึกเปล่งเสียง_ท้องทะเล_${new Date().toISOString().slice(0, 10)}.csv;
+      a.download = `รายงานฝึกเปล่งเสียง_ท้องทะเล_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('ดาวน์โหลดไฟล์รายงาน Excel (.csv) เรียบร้อย');
@@ -678,11 +676,11 @@
       }
       if (currentUser) {
         if ($('hud-name')) $('hud-name').textContent = currentUser.name;
-        if ($('hud-stars')) $('hud-stars').textContent = ★ ${currentUser.stars || 0};
+        if ($('hud-stars')) $('hud-stars').textContent = `★ ${currentUser.stars || 0}`;
       }
       if ($('step-food')) $('step-food').classList.toggle('done', state.foodEaten);
       if ($('step-home')) $('step-home').classList.toggle('done', state.completed);
-      if ($('meter-threshold')) $('meter-threshold').style.left = ${Math.min(92, state.threshold * 1.8)}%;
+      if ($('meter-threshold')) $('meter-threshold').style.left = `${Math.min(92, state.threshold * 1.8)}%`;
     }
 
     function renderLetterGrid() {
@@ -695,7 +693,7 @@
         btn.type = 'button';
         btn.className = 'letter-tile';
         if (idx === state.index) btn.classList.add('selected');
-        if (mastered.includes(${state.category}:${item.char})) btn.classList.add('mastered');
+        if (mastered.includes(`${state.category}:${item.char}`)) btn.classList.add('mastered');
         btn.textContent = item.char;
         btn.addEventListener('click', () => {
           SoundFX.bubblePop(560);
@@ -721,7 +719,7 @@
         $('threshold-val-label').textContent = state.threshold <= 10 ? 'ไวมาก' : state.threshold <= 22 ? 'ปานกลาง' : 'ต้องพูดดัง';
       }
       if ($('range-duration')) $('range-duration').value = state.targetDuration;
-      if ($('duration-val-label')) $('duration-val-label').textContent = ${state.targetDuration} วินาที;
+      if ($('duration-val-label')) $('duration-val-label').textContent = `${state.targetDuration} วินาที`;
       renderLetterGrid();
     }
 
@@ -924,7 +922,7 @@
       ctx.scale(scale, scale);
 
       state.reefBubbles.forEach((b) => {
-        ctx.strokeStyle = rgba(225, 250, 255, ${b.alpha * 0.75});
+        ctx.strokeStyle = `rgba(225, 250, 255, ${b.alpha * 0.75})`;
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.arc(b.dx, -48 - b.dy, b.r, 0, Math.PI * 2);
@@ -996,7 +994,7 @@
     function drawFood() {
       if (state.foodEaten) return;
       const p = getPathPoint(0.5);
-      const bob = Math.sin(state.time * 3.😎 * 6;
+      const bob = Math.sin(state.time * 3.8) * 6;
       const scale = Math.min(1.05, Math.max(0.8, viewW / 940));
 
       ctx.save();
@@ -1063,7 +1061,7 @@
 
       if (state.isVocalizing && !state.completed) {
         const r = 36 + (state.time * 48) % 30;
-        ctx.strokeStyle = rgba(142, 242, 255, ${Math.max(0, 1 - (r - 36) / 30) * 0.72});
+        ctx.strokeStyle = `rgba(142, 242, 255, ${Math.max(0, 1 - (r - 36) / 30) * 0.72})`;
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.arc(0, -10 - bob, r, 0, Math.PI * 2);
@@ -1275,8 +1273,8 @@
           SoundFX.victoryFanfare();
           recordCompletion();
           const an = CURRICULUM.animals[state.animal];
-          if ($('celeb-title')) $('celeb-title').textContent = เก่งมากเลย ${currentUser?.name || ''}!;
-          if ($('celeb-desc')) $('celeb-desc').textContent = พา${an.name}กิน${an.foodName}และกลับบ้านหอยมุกสำเร็จแล้ว (+1 ดาว);
+          if ($('celeb-title')) $('celeb-title').textContent = `เก่งมากเลย ${currentUser?.name || ''}!`;
+          if ($('celeb-desc')) $('celeb-desc').textContent = `พา${an.name}กิน${an.foodName}และกลับบ้านหอยมุกสำเร็จแล้ว (+1 ดาว)`;
           if ($('celebration-banner')) $('celebration-banner').classList.add('show');
         }
       } else {
@@ -1284,8 +1282,8 @@
       }
 
       if (isGameActive) {
-        if ($('meter-fill')) $('meter-fill').style.width = ${Math.min(100, state.volume * 1.8)}%;
-        if ($('sustain-timer')) $('sustain-timer').textContent = ${state.continuousSec.toFixed(1)} วิ;
+        if ($('meter-fill')) $('meter-fill').style.width = `${Math.min(100, state.volume * 1.8)}%`;
+        if ($('sustain-timer')) $('sustain-timer').textContent = `${state.continuousSec.toFixed(1)} วิ`;
         const stEl = $('voice-status');
         if (stEl) {
           if (state.completed) {
@@ -1357,7 +1355,6 @@
         if (e.key === 'Enter' && $('btn-to-character')) $('btn-to-character').click();
       });
 
-      // การ์ดเลือกสัตว์ทะเลในขั้นตอนที่ 2
       document.querySelectorAll('#character-grid .char-select-card').forEach((card) => {
         card.addEventListener('click', () => {
           document.querySelectorAll('#character-grid .char-select-card').forEach((c) => c.classList.remove('selected'));
@@ -1429,7 +1426,6 @@
       });
       on('btn-next-mission', 'click', () => stepLetter(1));
 
-      // ปุ่มเปลี่ยนสัตว์ทะเลกลางเกม (ย้อนกลับไปหน้าเลือกตัวละครของนักเรียนคนเดิม)
       on('btn-change-char', 'click', () => {
         if (!currentUser) return;
         stopMic();
@@ -1441,7 +1437,7 @@
         selectedCharAnimal = state.animal;
         SoundFX.bubblePop(480);
         if ($('char-welcome-title')) {
-          $('char-welcome-title').textContent = สวัสดี ${currentUser.name}! เลือกเพื่อนสัตว์ทะเลคู่ใจ;
+          $('char-welcome-title').textContent = `สวัสดี ${currentUser.name}! เลือกเพื่อนสัตว์ทะเลคู่ใจ`;
         }
         document.querySelectorAll('#character-grid .char-select-card').forEach((card) => {
           card.classList.toggle('selected', card.dataset.animal === selectedCharAnimal);
@@ -1536,21 +1532,28 @@
       on('btn-change-pin', 'click', () => {
         const next = prompt('ตั้งรหัสผ่านครูใหม่ (ตัวเลข 4-6 หลัก):');
         if (next && next.trim().length >= 4) {
-          localStorage.setItem(PIN_KEY, next.trim());
+          try { localStorage.setItem(PIN_KEY, next.trim()); } catch (_) {}
           showToast('เปลี่ยนรหัสผ่านครูเรียบร้อยแล้ว');
         }
       });
     }
 
-    // เริ่มต้นระบบ
-    bindEvents();
-    window.__APP_READY__ = true;
-    if ($('js-error-box')) $('js-error-box').classList.add('hidden');
-    resizeCanvas();
-    renderSavedProfiles();
-    syncHUD();
-    initIntroMedia();
-    requestAnimationFrame(tick);
+    try {
+      bindEvents();
+      window.__APP_READY__ = true;
+      if ($('js-error-box')) $('js-error-box').classList.add('hidden');
+      resizeCanvas();
+      renderSavedProfiles();
+      syncHUD();
+      initIntroMedia();
+      requestAnimationFrame(tick);
+    } catch (err) {
+      const box = $('js-error-box');
+      if (box) {
+        box.textContent = 'เกิดข้อผิดพลาดใน app.js: ' + (err && err.message ? err.message : String(err));
+        box.classList.remove('hidden');
+      }
+    }
   }
 
   if (document.readyState === 'loading') {

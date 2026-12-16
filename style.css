@@ -1,4 +1,4 @@
-:root {
+root {
   --pearl: #F6FBFE;
   --surface: rgba(247, 253, 255, 0.90);
   --surface-solid: #FAFEFF;
@@ -19,7 +19,6 @@
 
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
-  user-select: none;
 }
 
 html, body {
@@ -33,8 +32,18 @@ html, body {
   color: var(--ink);
 }
 
-input { user-select: text; font-family: 'Prompt', sans-serif; }
-button { font-family: 'Prompt', sans-serif; }
+input {
+  -webkit-user-select: text;
+  user-select: text;
+  font-family: 'Prompt', sans-serif;
+}
+
+button, canvas {
+  -webkit-user-select: none;
+  user-select: none;
+  font-family: 'Prompt', sans-serif;
+}
+
 .full-width { width: 100%; }
 .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
 .hidden { display: none !important; }
@@ -54,6 +63,7 @@ button { font-family: 'Prompt', sans-serif; }
   object-fit: cover;
   z-index: 1;
   opacity: 0;
+  pointer-events: none;
   transition: opacity 0.35s ease;
 }
 #camera-feed.active { opacity: 1; }
@@ -78,7 +88,8 @@ button { font-family: 'Prompt', sans-serif; }
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 18px;
+  padding: 16px;
+  overflow-y: auto;
 }
 
 .login-shell {
@@ -112,6 +123,7 @@ button { font-family: 'Prompt', sans-serif; }
   height: 100%;
   object-fit: cover;
   z-index: 0;
+  pointer-events: none;
 }
 
 .showcase-scrim {
@@ -210,12 +222,33 @@ button { font-family: 'Prompt', sans-serif; }
 }
 
 .login-form-pane {
+  position: relative;
+  z-index: 3;
   padding: 26px 28px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   justify-content: center;
   background: linear-gradient(180deg, #FAFEFF 0%, #EEF7FC 100%);
+}
+
+.js-error-box {
+  background: #FFE8E5;
+  color: #A62618;
+  border: 1.5px solid #F3B6AE;
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  margin-bottom: 14px;
+}
+
+.inline-err {
+  color: #C93B2B;
+  font-size: 13px;
+  font-weight: 500;
+  min-height: 18px;
+  margin: -4px 0 8px;
 }
 
 .role-switch {
@@ -299,6 +332,11 @@ button { font-family: 'Prompt', sans-serif; }
 .input-box:focus {
   border-color: var(--ocean);
   box-shadow: 0 0 0 4px rgba(14, 124, 158, 0.14);
+}
+
+.input-box.err {
+  border-color: #D94E3E;
+  background: #FFF8F7;
 }
 
 .pin-hint { font-size: 12.5px; color: var(--ink-soft); margin: 12px 0 0; line-height: 1.5; }
@@ -571,6 +609,7 @@ button { font-family: 'Prompt', sans-serif; }
   background: #EFF9FD;
   cursor: pointer;
   white-space: nowrap;
+  touch-action: none;
 }
 .hold-btn.holding { background: var(--ocean-light); border-color: var(--ocean); }
 
@@ -750,9 +789,9 @@ input[type="range"] { width: 100%; accent-color: var(--ocean); height: 8px; curs
 .toast-msg.show { opacity: 1; }
 
 @media (max-width: 760px) {
-  .login-shell { grid-template-columns: 1fr; }
-  .login-showcase { min-height: 220px; padding: 18px 20px; }
-  .showcase-art { max-width: 155px; margin: 2px auto; }
+  .login-shell { grid-template-columns: 1fr; max-height: none; }
+  .login-showcase { min-height: 210px; padding: 18px 20px; }
+  .showcase-art { max-width: 150px; margin: 2px auto; }
   .showcase-copy p { display: none; }
   .top-bar { flex-direction: column; align-items: stretch; }
   .target-card { justify-content: space-between; }

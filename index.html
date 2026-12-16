@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>AR พาสัตว์ทะเลกลับบ้าน — ระบบฝึกเปล่งเสียง</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main id="stage-container">
+    <video id="camera-feed" autoplay playsinline muted></video>
+    <canvas id="game-canvas"></canvas>
+
+    <!-- หน้าจอเข้าสู่ระบบ (Ocean Studio Split-Card) -->
+    <section class="login-overlay" id="login-overlay" aria-label="เข้าสู่ระบบ">
+      <div class="login-shell">
+        <aside class="login-showcase">
+          <!-- รองรับไฟล์ภาพเคลื่อนไหวจาก Pinterest (login-bg.mp4 หรือ login-bg.gif) อัตโนมัติ -->
+          <video id="login-media-video" class="showcase-media hidden" autoplay loop muted playsinline></video>
+          <img id="login-media-img" class="showcase-media hidden" alt="ภาพเคลื่อนไหวท้องทะเล">
+          <div class="showcase-scrim"></div>
+
+          <!-- ฟองอากาศเคลื่อนไหวตกแต่ง -->
+          <div class="bubble-layer" aria-hidden="true">
+            <span class="ui-bubble b1"></span>
+            <span class="ui-bubble b2"></span>
+            <span class="ui-bubble b3"></span>
+            <span class="ui-bubble b4"></span>
+            <span class="ui-bubble b5"></span>
+          </div>
+
+          <div class="showcase-pill">AR Ocean Speech Studio</div>
+
+          <!-- ภาพเคลื่อนไหวใต้ทะเลสำรอง (แสดงอัตโนมัติหากยังไม่ได้อัปโหลด login-bg.gif / .mp4) -->
+          <div class="showcase-art" id="login-svg-fallback" aria-hidden="true">
+            <svg viewBox="0 0 260 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="oceanGlow" cx="50%" cy="45%" r="50%">
+                  <stop offset="0%" stop-color="#8BF2FF" stop-opacity="0.32"/>
+                  <stop offset="100%" stop-color="#8BF2FF" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <circle cx="130" cy="100" r="88" fill="url(#oceanGlow)"/>
+              <!-- สาหร่ายพริ้ว -->
+              <path class="sway-kelp" d="M44 188 Q34 155 46 125 Q54 102 42 82" stroke="#3BD1B4" stroke-width="7" stroke-linecap="round" opacity="0.65"/>
+              <path class="sway-kelp delay" d="M216 188 Q226 154 214 124 Q205 100 218 84" stroke="#47D8C5" stroke-width="6" stroke-linecap="round" opacity="0.6"/>
+              <!-- เงาพื้นทราย -->
+              <ellipse cx="130" cy="176" rx="74" ry="11" fill="rgba(5,28,48,0.34)"/>
+
+              <!-- น้องเต่าทะเลว่ายน้ำเคลื่อนไหว -->
+              <g class="swim-hero">
+                <!-- ครีบหลังและครีบหน้า -->
+                <ellipse cx="86" cy="118" rx="18" ry="8" transform="rotate(28 86 118)" fill="#58C996"/>
+                <ellipse cx="148" cy="122" rx="22" ry="9" transform="rotate(-24 148 122)" fill="#6ADBA6"/>
+                <ellipse cx="104" cy="82" rx="18" ry="8" transform="rotate(-24 104 82)" fill="#58C996"/>
+                <!-- กระดองเต่า -->
+                <ellipse cx="122" cy="104" rx="44" ry="30" fill="#2A8C72"/>
+                <ellipse cx="122" cy="101" rx="37" ry="23" fill="#3AB08F"/>
+                <polygon points="122,84 136,93 132,110 112,110 108,93" fill="#267D66" opacity="0.72"/>
+                <!-- หัวเต่าน้อย -->
+                <circle cx="176" cy="94" r="19" fill="#77E3B0"/>
+                <circle cx="183" cy="90" r="4.2" fill="#13293D"/>
+                <circle cx="184.5" cy="88.5" r="1.5" fill="#FFFFFF"/>
+                <ellipse cx="178" cy="99" rx="5" ry="3" fill="#FF9AA2" opacity="0.55"/>
+                <path d="M180 102 Q186 106 191 101" stroke="#1E4A3B" stroke-width="2.2" stroke-linecap="round"/>
+                <!-- ฟองอากาศข้างหน้า -->
+                <circle cx="204" cy="76" r="4.5" fill="rgba(255,255,255,0.75)"/>
+                <circle cx="212" cy="63" r="3" fill="rgba(255,255,255,0.6)"/>
+              </g>
+            </svg>
+          </div>
+
+          <div class="showcase-copy">
+            <h1>พาสัตว์ทะเลกลับบ้าน</h1>
+            <p>ฝึกเปล่งเสียงสระภาษาไทย พยัญชนะ ก-ฮ และ A-Z ต่อเนื่อง เพื่อพาสัตว์ทะเลน้อยว่ายไปกินอาหารและกลับบ้านเปลือกหอยมุก</p>
+            <div class="feature-tags">
+              <span class="feature-tag">กล้อง AR ใต้ทะเล</span>
+              <span class="feature-tag">หยุดเสียง=หยุดว่าย</span>
+              <span class="feature-tag">รายงานผล Excel</span>
+            </div>
+          </div>
+        </aside>
+
+        <div class="login-form-pane">
+          <div class="role-switch" role="tablist">
+            <button type="button" class="role-btn active" id="tab-student">นักเรียนเข้าฝึก</button>
+            <button type="button" class="role-btn" id="tab-teacher">ครู / รายงานผล</button>
+          </div>
+
+          <!-- แผงนักเรียน -->
+          <div id="panel-student">
+            <label class="field-label">เลือกเพื่อนสัตว์ทะเลประจำตัว</label>
+            <div class="avatar-grid" id="avatar-picker">
+              <button type="button" class="avatar-card selected" data-animal="turtle">
+                <svg width="44" height="44" viewBox="0 0 64 64">
+                  <ellipse cx="19" cy="40" rx="7" ry="4" transform="rotate(24 19 40)" fill="#5CC996"/>
+                  <ellipse cx="38" cy="42" rx="8" ry="4" transform="rotate(-20 38 42)" fill="#6BDCA7"/>
+                  <ellipse cx="29" cy="34" rx="16" ry="11" fill="#2E9679"/>
+                  <ellipse cx="29" cy="33" rx="12" ry="8" fill="#41BA97"/>
+                  <circle cx="48" cy="31" r="8" fill="#77E3B0"/>
+                  <circle cx="51" cy="29" r="2" fill="#13293D"/>
+                </svg>
+                <span>น้องเต่าทะเล</span>
+              </button>
+              <button type="button" class="avatar-card" data-animal="clownfish">
+                <svg width="44" height="44" viewBox="0 0 64 64">
+                  <polygon points="10,22 23,32 10,42" fill="#FF7B3D"/>
+                  <ellipse cx="36" cy="32" rx="18" ry="12" fill="#FF7B3D"/>
+                  <path d="M31 20 Q34 32 31 44" stroke="#FFFFFF" stroke-width="5.5" fill="none"/>
+                  <path d="M43 22 Q45 32 43 42" stroke="#FFFFFF" stroke-width="4" fill="none"/>
+                  <circle cx="47" cy="30" r="2.2" fill="#13293D"/>
+                </svg>
+                <span>ปลาการ์ตูน</span>
+              </button>
+              <button type="button" class="avatar-card" data-animal="whale">
+                <svg width="44" height="44" viewBox="0 0 64 64">
+                  <path d="M12 34 Q8 22 18 24 Q16 32 22 34 Z" fill="#4BA3E3"/>
+                  <path d="M16 38 Q16 20 38 20 Q54 20 54 35 Q54 44 36 44 Q18 44 16 38 Z" fill="#5BB5F2"/>
+                  <path d="M26 42 Q40 44 52 38 Q50 44 36 44 Z" fill="#E3F5FF"/>
+                  <circle cx="45" cy="31" r="2.2" fill="#13293D"/>
+                </svg>
+                <span>ลูกวาฬน้อย</span>
+              </button>
+            </div>
+
+            <label class="field-label" for="input-student-name">ชื่อนักเรียน หรือ ชื่อเล่น</label>
+            <input type="text" id="input-student-name" class="input-box" placeholder="เช่น น้องต้นกล้า, น้องใบบัว" autocomplete="off">
+
+            <label class="field-label" for="input-student-class">ห้องเรียน / กลุ่มฝึก (ไม่บังคับ)</label>
+            <input type="text" id="input-student-class" class="input-box" placeholder="เช่น ป.1/1 หรือ ห้องฝึกพูด" autocomplete="off">
+
+            <button type="button" class="primary-btn full-width" id="btn-student-login">
+              ดำน้ำเข้าสู่บทเรียน &#9654;
+            </button>
+
+            <div class="saved-section" id="saved-profiles-box" style="display:none;">
+              <div class="field-label soft">เข้าใช้งานด่วน (แตะชื่อที่เคยบันทึกไว้)</div>
+              <div class="saved-scroll" id="saved-profiles-list"></div>
+            </div>
+          </div>
+
+          <!-- แผงครู -->
+          <div id="panel-teacher" style="display:none;">
+            <label class="field-label" for="input-teacher-pin">รหัสผ่านสำหรับครู / ผู้ปกครอง</label>
+            <input type="password" id="input-teacher-pin" class="input-box" inputmode="numeric" placeholder="รหัสเริ่มต้นคือ 1234">
+            <button type="button" class="primary-btn full-width" id="btn-teacher-login">
+              เปิดแดชบอร์ดสรุปผลนักเรียน
+            </button>
+            <p class="pin-hint">ดูตารางพัฒนาการนักเรียนทุกคน เปลี่ยนรหัสครู และดาวน์โหลดรายงาน Excel (.csv)</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ชั้นอินเทอร์เฟซระหว่างเล่นเกม (HUD) -->
+    <section class="ui-layer hidden" id="game-ui">
+      <header class="top-bar">
+        <div class="target-card">
+          <button type="button" class="nav-btn" id="btn-prev" aria-label="ตัวก่อนหน้า">&#9664;</button>
+          <div class="letter-display" id="letter-box" title="แตะเพื่อฟังเสียงตัวอย่าง">
+            <div class="letter-main" id="letter-main">อา</div>
+            <div class="letter-sub" id="letter-sub">สระอา • ลากเสียง "อาาา..."</div>
+          </div>
+          <button type="button" class="speak-btn" id="btn-speak" aria-label="ฟังเสียงตัวอย่าง">&#128266;</button>
+          <button type="button" class="nav-btn" id="btn-next" aria-label="ตัวถัดไป">&#9654;</button>
+        </div>
+
+        <div class="right-tools">
+          <div class="tool-row">
+            <button type="button" class="pill-btn profile-pill" id="btn-switch-user">
+              <span id="hud-name">นักเรียน</span>
+              <span class="star-badge" id="hud-stars">&#9733; 0</span>
+            </button>
+            <button type="button" class="pill-btn" id="btn-ar-toggle">โหมด AR</button>
+            <button type="button" class="pill-btn" id="btn-settings">ตั้งค่า</button>
+          </div>
+          <div class="mission-badge">
+            <span class="dot-step" id="step-food">1. กินอาหาร</span>
+            <span>&#8594;</span>
+            <span class="dot-step" id="step-home">2. ถึงบ้านหอยมุก</span>
+          </div>
+        </div>
+      </header>
+
+      <footer class="bottom-dock">
+        <div class="voice-row">
+          <div class="voice-status-text" id="voice-status">รอเริ่มเปล่งเสียง</div>
+          <div class="meter-track">
+            <div class="meter-fill" id="meter-fill"></div>
+            <div class="meter-threshold" id="meter-threshold"></div>
+          </div>
+          <div class="timer-pill" id="sustain-timer">0.0 วิ</div>
+        </div>
+        <div class="action-row">
+          <button type="button" class="primary-btn" id="btn-mic-toggle">เริ่มฝึกเปล่งเสียง</button>
+          <button type="button" class="hold-btn" id="btn-hold-walk" title="กดค้างเพื่อทดสอบว่ายน้ำ">กดค้างว่าย</button>
+          <button type="button" class="secondary-btn" id="btn-reset">เริ่มใหม่</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ป้ายชื่นชม -->
+    <aside class="celebration-banner" id="celebration-banner">
+      <div class="celeb-star">&#9733;</div>
+      <h2 id="celeb-title">เก่งมากเลย!</h2>
+      <p id="celeb-desc">พาสัตว์ทะเลกินอาหารและกลับบ้านหอยมุกได้สำเร็จแล้ว</p>
+      <div class="btn-group">
+        <button type="button" class="secondary-btn" id="btn-replay-same" style="flex:1;">ฝึกตัวเดิม</button>
+        <button type="button" class="primary-btn" id="btn-next-mission" style="flex:1.4; padding:12px;">ตัวถัดไป &#9654;</button>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast-msg" id="toast-msg" role="status" aria-live="polite"></div>
+
+  <!-- หน้าต่างตั้งค่า -->
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>ตั้งค่าการฝึก (ครู / ผู้ปกครอง)</h3>
+        <button type="button" class="close-btn" id="btn-close-settings">&times;</button>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label"><span>เลือกเพื่อนสัตว์ทะเล</span></div>
+        <div class="chip-row" id="animal-choices">
+          <button type="button" class="chip selected" data-animal="turtle">น้องเต่าทะเล (สาหร่าย)</button>
+          <button type="button" class="chip" data-animal="clownfish">ปลาการ์ตูน (กุ้งน้อย)</button>
+          <button type="button" class="chip" data-animal="whale">ลูกวาฬน้อย (ปลาตัวเล็ก)</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label"><span>หมวดหมู่การฝึกเปล่งเสียง</span></div>
+        <div class="chip-row" id="category-choices">
+          <button type="button" class="chip selected" data-cat="vowels">สระภาษาไทย</button>
+          <button type="button" class="chip" data-cat="consonants">พยัญชนะ ก-ฮ</button>
+          <button type="button" class="chip" data-cat="english">ภาษาอังกฤษ A-Z</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label"><span>เลือกตัวอักษรเฉพาะ (★ คือตัวที่ฝึกสำเร็จแล้ว)</span></div>
+        <div class="letter-grid" id="letter-grid"></div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label">
+          <span>ความไวไมโครโฟน (เส้นสีส้ม)</span>
+          <span id="threshold-val-label">ปานกลาง</span>
+        </div>
+        <input type="range" id="range-threshold" min="4" max="45" value="14">
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label">
+          <span>ระยะเวลาเปล่งเสียงรวมจนถึงบ้าน</span>
+          <span id="duration-val-label">6 วินาที</span>
+        </div>
+        <input type="range" id="range-duration" min="3" max="15" value="6">
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label"><span>โหมดช่วยการเรียนรู้และกล้อง AR</span></div>
+        <div class="toggle-list">
+          <label class="toggle-item"><span>เสียงเอฟเฟกต์</span><input type="checkbox" id="chk-sfx" checked></label>
+          <label class="toggle-item"><span>โหมดลดสิ่งเร้า</span><input type="checkbox" id="chk-calm"></label>
+          <label class="toggle-item"><span>ใช้กล้องหลัง (AR)</span><input type="checkbox" id="chk-rear-cam" checked></label>
+          <label class="toggle-item"><span>อ่านออกเสียงเมื่อเปลี่ยนตัว</span><input type="checkbox" id="chk-auto-speak"></label>
+        </div>
+      </div>
+
+      <div class="btn-group">
+        <button type="button" class="secondary-btn" id="btn-open-report" style="flex:1;">ดูรายงานนักเรียน</button>
+        <button type="button" class="secondary-btn" id="btn-logout" style="flex:1;">สลับบัญชีผู้ใช้</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- หน้าต่างแดชบอร์ดครู -->
+  <div class="modal-backdrop" id="teacher-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>แดชบอร์ดพัฒนาการฝึกเปล่งเสียง</h3>
+        <button type="button" class="close-btn" id="btn-close-teacher">&times;</button>
+      </div>
+      <div id="teacher-report-body" style="margin-bottom:16px;"></div>
+      <div class="btn-group">
+        <button type="button" class="primary-btn" id="btn-export-csv" style="flex:1.4; padding:12px;">
+          ดาวน์โหลดรายงาน (Excel / CSV)
+        </button>
+        <button type="button" class="secondary-btn" id="btn-change-pin" style="flex:1; padding:12px;">
+          เปลี่ยนรหัสครู
+        </button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

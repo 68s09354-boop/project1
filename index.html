@@ -7,24 +7,22 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=5">
+  <script src="app.js?v=5" defer></script>
 </head>
 <body>
   <main id="stage-container">
     <video id="camera-feed" autoplay playsinline muted></video>
     <canvas id="game-canvas"></canvas>
 
-    <!-- หน้าจอเข้าสู่ระบบ (Ocean Studio Split-Card) -->
+    <!-- หน้าจอเข้าสู่ระบบ -->
     <section class="login-overlay" id="login-overlay" aria-label="เข้าสู่ระบบ">
       <div class="login-shell">
         <aside class="login-showcase">
-          <!-- รองรับไฟล์ภาพเคลื่อนไหวจาก Pinterest (login-bg.mp4 หรือ login-bg.gif) อัตโนมัติ -->
           <video id="login-media-video" class="showcase-media hidden" autoplay loop muted playsinline></video>
           <img id="login-media-img" class="showcase-media hidden" alt="ภาพเคลื่อนไหวท้องทะเล">
           <div class="showcase-scrim"></div>
 
-          <!-- ฟองอากาศเคลื่อนไหวตกแต่ง -->
           <div class="bubble-layer" aria-hidden="true">
             <span class="ui-bubble b1"></span>
             <span class="ui-bubble b2"></span>
@@ -35,7 +33,6 @@
 
           <div class="showcase-pill">AR Ocean Speech Studio</div>
 
-          <!-- ภาพเคลื่อนไหวใต้ทะเลสำรอง (แสดงอัตโนมัติหากยังไม่ได้อัปโหลด login-bg.gif / .mp4) -->
           <div class="showcase-art" id="login-svg-fallback" aria-hidden="true">
             <svg viewBox="0 0 260 200" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
@@ -45,29 +42,21 @@
                 </radialGradient>
               </defs>
               <circle cx="130" cy="100" r="88" fill="url(#oceanGlow)"/>
-              <!-- สาหร่ายพริ้ว -->
               <path class="sway-kelp" d="M44 188 Q34 155 46 125 Q54 102 42 82" stroke="#3BD1B4" stroke-width="7" stroke-linecap="round" opacity="0.65"/>
               <path class="sway-kelp delay" d="M216 188 Q226 154 214 124 Q205 100 218 84" stroke="#47D8C5" stroke-width="6" stroke-linecap="round" opacity="0.6"/>
-              <!-- เงาพื้นทราย -->
               <ellipse cx="130" cy="176" rx="74" ry="11" fill="rgba(5,28,48,0.34)"/>
-
-              <!-- น้องเต่าทะเลว่ายน้ำเคลื่อนไหว -->
               <g class="swim-hero">
-                <!-- ครีบหลังและครีบหน้า -->
                 <ellipse cx="86" cy="118" rx="18" ry="8" transform="rotate(28 86 118)" fill="#58C996"/>
                 <ellipse cx="148" cy="122" rx="22" ry="9" transform="rotate(-24 148 122)" fill="#6ADBA6"/>
                 <ellipse cx="104" cy="82" rx="18" ry="8" transform="rotate(-24 104 82)" fill="#58C996"/>
-                <!-- กระดองเต่า -->
                 <ellipse cx="122" cy="104" rx="44" ry="30" fill="#2A8C72"/>
                 <ellipse cx="122" cy="101" rx="37" ry="23" fill="#3AB08F"/>
                 <polygon points="122,84 136,93 132,110 112,110 108,93" fill="#267D66" opacity="0.72"/>
-                <!-- หัวเต่าน้อย -->
                 <circle cx="176" cy="94" r="19" fill="#77E3B0"/>
                 <circle cx="183" cy="90" r="4.2" fill="#13293D"/>
                 <circle cx="184.5" cy="88.5" r="1.5" fill="#FFFFFF"/>
                 <ellipse cx="178" cy="99" rx="5" ry="3" fill="#FF9AA2" opacity="0.55"/>
                 <path d="M180 102 Q186 106 191 101" stroke="#1E4A3B" stroke-width="2.2" stroke-linecap="round"/>
-                <!-- ฟองอากาศข้างหน้า -->
                 <circle cx="204" cy="76" r="4.5" fill="rgba(255,255,255,0.75)"/>
                 <circle cx="212" cy="63" r="3" fill="rgba(255,255,255,0.6)"/>
               </g>
@@ -86,6 +75,11 @@
         </aside>
 
         <div class="login-form-pane">
+          <!-- กล่องแจ้งเตือนอัตโนมัติหากไฟล์ app.js โหลดไม่ขึ้น -->
+          <div id="js-error-box" class="js-error-box hidden">
+            ยังโหลดไฟล์ <strong>app.js</strong> ไม่ได้ — กรุณาตรวจว่าชื่อไฟล์เป็น <code>app.js</code> (ตัวพิมพ์เล็ก) วางอยู่หน้าแรกคู่กับ <code>index.html</code> และคัดลอกโค้ดครบทุกบรรทัด
+          </div>
+
           <div class="role-switch" role="tablist">
             <button type="button" class="role-btn active" id="tab-student">นักเรียนเข้าฝึก</button>
             <button type="button" class="role-btn" id="tab-teacher">ครู / รายงานผล</button>
@@ -133,6 +127,8 @@
             <label class="field-label" for="input-student-class">ห้องเรียน / กลุ่มฝึก (ไม่บังคับ)</label>
             <input type="text" id="input-student-class" class="input-box" placeholder="เช่น ป.1/1 หรือ ห้องฝึกพูด" autocomplete="off">
 
+            <div class="inline-err" id="student-err-msg"></div>
+
             <button type="button" class="primary-btn full-width" id="btn-student-login">
               ดำน้ำเข้าสู่บทเรียน &#9654;
             </button>
@@ -147,6 +143,7 @@
           <div id="panel-teacher" style="display:none;">
             <label class="field-label" for="input-teacher-pin">รหัสผ่านสำหรับครู / ผู้ปกครอง</label>
             <input type="password" id="input-teacher-pin" class="input-box" inputmode="numeric" placeholder="รหัสเริ่มต้นคือ 1234">
+            <div class="inline-err" id="teacher-err-msg"></div>
             <button type="button" class="primary-btn full-width" id="btn-teacher-login">
               เปิดแดชบอร์ดสรุปผลนักเรียน
             </button>
@@ -299,5 +296,14 @@
       </div>
     </div>
   </div>
+
+  <script>
+    setTimeout(function () {
+      if (!window.__APP_READY__) {
+        var box = document.getElementById('js-error-box');
+        if (box) box.classList.remove('hidden');
+      }
+    }, 1200);
+  </script>
 </body>
 </html>

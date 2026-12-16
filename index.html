@@ -14,12 +14,9 @@
     <video id="camera-feed" autoplay playsinline muted></video>
     <canvas id="game-canvas"></canvas>
 
-    <!-- =========================================================
-         ขั้นตอนที่ 1: หน้าลงชื่อเข้าใช้ + พื้นที่อนิเมชันเริ่มเว็บ
-         ========================================================= -->
+    <!-- ขั้นตอนที่ 1: หน้าลงชื่อเข้าใช้ + พื้นที่อนิเมชันเริ่มเว็บ -->
     <section class="overlay-screen" id="login-screen" aria-label="ลงชื่อเข้าใช้">
       <div class="login-shell">
-        <!-- ฝั่งซ้าย: พื้นที่อนิเมชันเปิดเว็บ (รองรับ intro.mp4 / intro.gif / login-bg.jpg) -->
         <aside class="login-showcase" id="intro-media-box">
           <video id="intro-media-video" class="showcase-media hidden" autoplay loop muted playsinline></video>
           <img id="intro-media-img" class="showcase-media ken-burns hidden" alt="อนิเมชันโลกใต้ทะเล">
@@ -35,7 +32,6 @@
 
           <div class="showcase-pill">AR Ocean Speech Studio</div>
 
-          <!-- ภาพเวกเตอร์เคลื่อนไหวสำรอง (ซ่อนอัตโนมัติเมื่ออัปโหลดไฟล์อนิเมชัน) -->
           <div class="showcase-art" id="intro-svg-fallback" aria-hidden="true">
             <svg viewBox="0 0 260 200" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
@@ -77,7 +73,6 @@
           </div>
         </aside>
 
-        <!-- ฝั่งขวา: ฟอร์มลงชื่อเข้าใช้ -->
         <div class="login-form-pane">
           <div id="js-error-box" class="js-error-box hidden">
             ยังโหลดไฟล์ <strong>app.js</strong> ไม่ได้ — กรุณาตรวจว่าไฟล์ <code>app.js</code> วางอยู่หน้าแรกคู่กับ <code>index.html</code> (<a href="./app.js" target="_blank">คลิกเช็กไฟล์ app.js</a>)
@@ -88,7 +83,6 @@
             <button type="button" class="role-btn" id="tab-teacher">ครู / รายงานผล</button>
           </div>
 
-          <!-- แผงลงชื่อนักเรียน -->
           <div id="panel-student">
             <div class="step-indicator">ขั้นตอนที่ 1 จาก 2 • ลงชื่อผู้เรียน</div>
 
@@ -110,7 +104,6 @@
             </div>
           </div>
 
-          <!-- แผงลงชื่อครู -->
           <div id="panel-teacher" style="display:none;">
             <label class="field-label" for="input-teacher-pin">รหัสผ่านสำหรับครู / ผู้ปกครอง</label>
             <input type="password" id="input-teacher-pin" class="input-box" inputmode="numeric" placeholder="รหัสเริ่มต้นคือ 1234">
@@ -124,9 +117,7 @@
       </div>
     </section>
 
-    <!-- =========================================================
-         ขั้นตอนที่ 2: หน้าเลือกเพื่อนสัตว์ทะเล (พร้อมเสียงประจำตัว)
-         ========================================================= -->
+    <!-- ขั้นตอนที่ 2: หน้าเลือกเพื่อนสัตว์ทะเล -->
     <section class="overlay-screen hidden" id="character-screen" aria-label="เลือกเพื่อนสัตว์ทะเล">
       <div class="character-shell">
         <div class="char-header">
@@ -136,7 +127,6 @@
         </div>
 
         <div class="character-grid" id="character-grid">
-          <!-- น้องเต่าทะเล -->
           <button type="button" class="char-select-card selected" data-animal="turtle">
             <div class="char-sound-badge">&#128266; ฟังเสียง</div>
             <div class="char-art-wrap">
@@ -160,7 +150,6 @@
             <div class="char-food-tag">ของโปรด: สาหร่ายทะเล</div>
           </button>
 
-          <!-- ปลาการ์ตูน -->
           <button type="button" class="char-select-card" data-animal="clownfish">
             <div class="char-sound-badge">&#128266; ฟังเสียง</div>
             <div class="char-art-wrap">
@@ -182,7 +171,6 @@
             <div class="char-food-tag">ของโปรด: กุ้งน้อย</div>
           </button>
 
-          <!-- ลูกวาฬน้อย -->
           <button type="button" class="char-select-card" data-animal="whale">
             <div class="char-sound-badge">&#128266; ฟังเสียง</div>
             <div class="char-art-wrap">
@@ -211,9 +199,7 @@
       </div>
     </section>
 
-    <!-- =========================================================
-         ขั้นตอนที่ 3: หน้าฝึกเปล่งเสียง (HUD)
-         ========================================================= -->
+    <!-- ขั้นตอนที่ 3: หน้าฝึกเปล่งเสียง (HUD) -->
     <section class="ui-layer hidden" id="game-ui">
       <header class="top-bar">
         <div class="target-card">
@@ -360,12 +346,26 @@
     </div>
   </div>
 
-  <!-- โหลดไฟล์ระบบหลักท้ายหน้าเพื่อป้องกันปัญหาการค้าง -->
-  <script src="./app.js?v=6"></script>
+  <script>
+    window.__JS_DIAG__ = '';
+    window.addEventListener('error', function (e) {
+      if (e && e.message && !window.__APP_READY__) {
+        window.__JS_DIAG__ = e.message + (e.lineno ? ' (บรรทัด ' + e.lineno + ')' : '');
+      }
+    });
+  </script>
+  <script src="./app.js?v=7" onerror="window.__JS_404__ = true;"></script>
   <script>
     if (!window.__APP_READY__) {
       var errBox = document.getElementById('js-error-box');
-      if (errBox) errBox.classList.remove('hidden');
+      if (errBox) {
+        if (window.__JS_404__) {
+          errBox.innerHTML = '<strong>ไม่พบไฟล์ app.js (404)</strong> — ตรวจชื่อไฟล์บน GitHub ว่าไม่มีช่องว่างต่อท้าย และวางอยู่หน้าแรกคู่กับ index.html (<a href="./app.js" target="_blank">ลองเปิด app.js</a>)';
+        } else if (window.__JS_DIAG__) {
+          errBox.innerHTML = '<strong>โค้ดใน app.js สะดุด:</strong> ' + window.__JS_DIAG__ + ' — มักเกิดจากคัดลอกโค้ดไม่ครบถึงบรรทัดสุดท้าย <code>})();</code>';
+        }
+        errBox.classList.remove('hidden');
+      }
     }
   </script>
 </body>

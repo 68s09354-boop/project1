@@ -7,20 +7,22 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=5">
-  <script src="app.js?v=5" defer></script>
+  <link rel="stylesheet" href="./style.css?v=6">
 </head>
 <body>
   <main id="stage-container">
     <video id="camera-feed" autoplay playsinline muted></video>
     <canvas id="game-canvas"></canvas>
 
-    <!-- หน้าจอเข้าสู่ระบบ -->
-    <section class="login-overlay" id="login-overlay" aria-label="เข้าสู่ระบบ">
+    <!-- =========================================================
+         ขั้นตอนที่ 1: หน้าลงชื่อเข้าใช้ + พื้นที่อนิเมชันเริ่มเว็บ
+         ========================================================= -->
+    <section class="overlay-screen" id="login-screen" aria-label="ลงชื่อเข้าใช้">
       <div class="login-shell">
-        <aside class="login-showcase">
-          <video id="login-media-video" class="showcase-media hidden" autoplay loop muted playsinline></video>
-          <img id="login-media-img" class="showcase-media hidden" alt="ภาพเคลื่อนไหวท้องทะเล">
+        <!-- ฝั่งซ้าย: พื้นที่อนิเมชันเปิดเว็บ (รองรับ intro.mp4 / intro.gif / login-bg.jpg) -->
+        <aside class="login-showcase" id="intro-media-box">
+          <video id="intro-media-video" class="showcase-media hidden" autoplay loop muted playsinline></video>
+          <img id="intro-media-img" class="showcase-media ken-burns hidden" alt="อนิเมชันโลกใต้ทะเล">
           <div class="showcase-scrim"></div>
 
           <div class="bubble-layer" aria-hidden="true">
@@ -33,11 +35,12 @@
 
           <div class="showcase-pill">AR Ocean Speech Studio</div>
 
-          <div class="showcase-art" id="login-svg-fallback" aria-hidden="true">
+          <!-- ภาพเวกเตอร์เคลื่อนไหวสำรอง (ซ่อนอัตโนมัติเมื่ออัปโหลดไฟล์อนิเมชัน) -->
+          <div class="showcase-art" id="intro-svg-fallback" aria-hidden="true">
             <svg viewBox="0 0 260 200" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <radialGradient id="oceanGlow" cx="50%" cy="45%" r="50%">
-                  <stop offset="0%" stop-color="#8BF2FF" stop-opacity="0.32"/>
+                  <stop offset="0%" stop-color="#8BF2FF" stop-opacity="0.34"/>
                   <stop offset="100%" stop-color="#8BF2FF" stop-opacity="0"/>
                 </radialGradient>
               </defs>
@@ -65,7 +68,7 @@
 
           <div class="showcase-copy">
             <h1>พาสัตว์ทะเลกลับบ้าน</h1>
-            <p>ฝึกเปล่งเสียงสระภาษาไทย พยัญชนะ ก-ฮ และ A-Z ต่อเนื่อง เพื่อพาสัตว์ทะเลน้อยว่ายไปกินอาหารและกลับบ้านเปลือกหอยมุก</p>
+            <p>ลงชื่อเข้าใช้เพื่อเลือกเพื่อนสัตว์ทะเลคู่ใจ แล้วฝึกเปล่งเสียงต่อเนื่องพาสัตว์น้อยว่ายไปกินอาหารและกลับบ้านหอยมุก</p>
             <div class="feature-tags">
               <span class="feature-tag">กล้อง AR ใต้ทะเล</span>
               <span class="feature-tag">หยุดเสียง=หยุดว่าย</span>
@@ -74,52 +77,20 @@
           </div>
         </aside>
 
+        <!-- ฝั่งขวา: ฟอร์มลงชื่อเข้าใช้ -->
         <div class="login-form-pane">
-          <!-- กล่องแจ้งเตือนอัตโนมัติหากไฟล์ app.js โหลดไม่ขึ้น -->
           <div id="js-error-box" class="js-error-box hidden">
-            ยังโหลดไฟล์ <strong>app.js</strong> ไม่ได้ — กรุณาตรวจว่าชื่อไฟล์เป็น <code>app.js</code> (ตัวพิมพ์เล็ก) วางอยู่หน้าแรกคู่กับ <code>index.html</code> และคัดลอกโค้ดครบทุกบรรทัด
+            ยังโหลดไฟล์ <strong>app.js</strong> ไม่ได้ — กรุณาตรวจว่าไฟล์ <code>app.js</code> วางอยู่หน้าแรกคู่กับ <code>index.html</code> (<a href="./app.js" target="_blank">คลิกเช็กไฟล์ app.js</a>)
           </div>
 
           <div class="role-switch" role="tablist">
-            <button type="button" class="role-btn active" id="tab-student">นักเรียนเข้าฝึก</button>
+            <button type="button" class="role-btn active" id="tab-student">ลงชื่อนักเรียน</button>
             <button type="button" class="role-btn" id="tab-teacher">ครู / รายงานผล</button>
           </div>
 
-          <!-- แผงนักเรียน -->
+          <!-- แผงลงชื่อนักเรียน -->
           <div id="panel-student">
-            <label class="field-label">เลือกเพื่อนสัตว์ทะเลประจำตัว</label>
-            <div class="avatar-grid" id="avatar-picker">
-              <button type="button" class="avatar-card selected" data-animal="turtle">
-                <svg width="44" height="44" viewBox="0 0 64 64">
-                  <ellipse cx="19" cy="40" rx="7" ry="4" transform="rotate(24 19 40)" fill="#5CC996"/>
-                  <ellipse cx="38" cy="42" rx="8" ry="4" transform="rotate(-20 38 42)" fill="#6BDCA7"/>
-                  <ellipse cx="29" cy="34" rx="16" ry="11" fill="#2E9679"/>
-                  <ellipse cx="29" cy="33" rx="12" ry="8" fill="#41BA97"/>
-                  <circle cx="48" cy="31" r="8" fill="#77E3B0"/>
-                  <circle cx="51" cy="29" r="2" fill="#13293D"/>
-                </svg>
-                <span>น้องเต่าทะเล</span>
-              </button>
-              <button type="button" class="avatar-card" data-animal="clownfish">
-                <svg width="44" height="44" viewBox="0 0 64 64">
-                  <polygon points="10,22 23,32 10,42" fill="#FF7B3D"/>
-                  <ellipse cx="36" cy="32" rx="18" ry="12" fill="#FF7B3D"/>
-                  <path d="M31 20 Q34 32 31 44" stroke="#FFFFFF" stroke-width="5.5" fill="none"/>
-                  <path d="M43 22 Q45 32 43 42" stroke="#FFFFFF" stroke-width="4" fill="none"/>
-                  <circle cx="47" cy="30" r="2.2" fill="#13293D"/>
-                </svg>
-                <span>ปลาการ์ตูน</span>
-              </button>
-              <button type="button" class="avatar-card" data-animal="whale">
-                <svg width="44" height="44" viewBox="0 0 64 64">
-                  <path d="M12 34 Q8 22 18 24 Q16 32 22 34 Z" fill="#4BA3E3"/>
-                  <path d="M16 38 Q16 20 38 20 Q54 20 54 35 Q54 44 36 44 Q18 44 16 38 Z" fill="#5BB5F2"/>
-                  <path d="M26 42 Q40 44 52 38 Q50 44 36 44 Z" fill="#E3F5FF"/>
-                  <circle cx="45" cy="31" r="2.2" fill="#13293D"/>
-                </svg>
-                <span>ลูกวาฬน้อย</span>
-              </button>
-            </div>
+            <div class="step-indicator">ขั้นตอนที่ 1 จาก 2 • ลงชื่อผู้เรียน</div>
 
             <label class="field-label" for="input-student-name">ชื่อนักเรียน หรือ ชื่อเล่น</label>
             <input type="text" id="input-student-name" class="input-box" placeholder="เช่น น้องต้นกล้า, น้องใบบัว" autocomplete="off">
@@ -129,17 +100,17 @@
 
             <div class="inline-err" id="student-err-msg"></div>
 
-            <button type="button" class="primary-btn full-width" id="btn-student-login">
-              ดำน้ำเข้าสู่บทเรียน &#9654;
+            <button type="button" class="primary-btn full-width" id="btn-to-character">
+              ถัดไป : เลือกเพื่อนสัตว์ทะเล &#9654;
             </button>
 
             <div class="saved-section" id="saved-profiles-box" style="display:none;">
-              <div class="field-label soft">เข้าใช้งานด่วน (แตะชื่อที่เคยบันทึกไว้)</div>
+              <div class="field-label soft">ลงชื่อด่วน (แตะชื่อที่เคยบันทึกไว้)</div>
               <div class="saved-scroll" id="saved-profiles-list"></div>
             </div>
           </div>
 
-          <!-- แผงครู -->
+          <!-- แผงลงชื่อครู -->
           <div id="panel-teacher" style="display:none;">
             <label class="field-label" for="input-teacher-pin">รหัสผ่านสำหรับครู / ผู้ปกครอง</label>
             <input type="password" id="input-teacher-pin" class="input-box" inputmode="numeric" placeholder="รหัสเริ่มต้นคือ 1234">
@@ -153,7 +124,96 @@
       </div>
     </section>
 
-    <!-- ชั้นอินเทอร์เฟซระหว่างเล่นเกม (HUD) -->
+    <!-- =========================================================
+         ขั้นตอนที่ 2: หน้าเลือกเพื่อนสัตว์ทะเล (พร้อมเสียงประจำตัว)
+         ========================================================= -->
+    <section class="overlay-screen hidden" id="character-screen" aria-label="เลือกเพื่อนสัตว์ทะเล">
+      <div class="character-shell">
+        <div class="char-header">
+          <div class="step-pill">ขั้นตอนที่ 2 จาก 2 • เลือกเพื่อนร่วมทาง</div>
+          <h2 id="char-welcome-title">สวัสดี! เลือกเพื่อนสัตว์ทะเลคู่ใจ</h2>
+          <p>แตะที่สัตว์ทะเลเพื่อฟังเสียงทักทายและเลือกตัวที่ชอบ</p>
+        </div>
+
+        <div class="character-grid" id="character-grid">
+          <!-- น้องเต่าทะเล -->
+          <button type="button" class="char-select-card selected" data-animal="turtle">
+            <div class="char-sound-badge">&#128266; ฟังเสียง</div>
+            <div class="char-art-wrap">
+              <svg viewBox="0 0 120 100" fill="none">
+                <ellipse cx="60" cy="86" rx="34" ry="6" fill="rgba(14,90,117,0.14)"/>
+                <ellipse cx="34" cy="64" rx="13" ry="6" transform="rotate(26 34 64)" fill="#58C996"/>
+                <ellipse cx="74" cy="68" rx="16" ry="7" transform="rotate(-22 74 68)" fill="#6ADBA6"/>
+                <ellipse cx="46" cy="40" rx="13" ry="6" transform="rotate(-24 46 40)" fill="#58C996"/>
+                <ellipse cx="56" cy="54" rx="31" ry="21" fill="#2A8C72"/>
+                <ellipse cx="56" cy="52" rx="26" ry="16" fill="#3AB08F"/>
+                <polygon points="56,40 66,46 63,58 49,58 46,46" fill="#267D66" opacity="0.72"/>
+                <circle cx="92" cy="48" r="14" fill="#77E3B0"/>
+                <circle cx="97" cy="45" r="3.2" fill="#13293D"/>
+                <circle cx="98.2" cy="43.8" r="1.2" fill="#FFFFFF"/>
+                <ellipse cx="94" cy="52" rx="3.8" ry="2.2" fill="#FF9AA2" opacity="0.6"/>
+                <path d="M95 54 Q99 57 103 53" stroke="#1E4A3B" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3>น้องเต่าทะเล</h3>
+            <div class="char-trait">ใจเย็น ว่ายสม่ำเสมอ</div>
+            <div class="char-food-tag">ของโปรด: สาหร่ายทะเล</div>
+          </button>
+
+          <!-- ปลาการ์ตูน -->
+          <button type="button" class="char-select-card" data-animal="clownfish">
+            <div class="char-sound-badge">&#128266; ฟังเสียง</div>
+            <div class="char-art-wrap">
+              <svg viewBox="0 0 120 100" fill="none">
+                <ellipse cx="60" cy="86" rx="34" ry="6" fill="rgba(14,90,117,0.14)"/>
+                <polygon points="20,38 42,54 20,70" fill="#FF7B3D"/>
+                <ellipse cx="58" cy="34" rx="14" ry="7" transform="rotate(-14 58 34)" fill="#FF945E"/>
+                <ellipse cx="66" cy="54" rx="32" ry="22" fill="#FF7838"/>
+                <path d="M56 32 Q61 54 56 76" stroke="#FFFFFF" stroke-width="8" fill="none"/>
+                <path d="M76 35 Q80 54 76 73" stroke="#FFFFFF" stroke-width="6" fill="none"/>
+                <circle cx="88" cy="50" r="3.4" fill="#13293D"/>
+                <circle cx="89.2" cy="48.8" r="1.2" fill="#FFFFFF"/>
+                <ellipse cx="85" cy="57" rx="4" ry="2.2" fill="#FF4D6D" opacity="0.45"/>
+                <path d="M87 59 Q91 62 95 58" stroke="#4A1D0B" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3>ปลาการ์ตูน</h3>
+            <div class="char-trait">ร่าเริง สีสันสดใส</div>
+            <div class="char-food-tag">ของโปรด: กุ้งน้อย</div>
+          </button>
+
+          <!-- ลูกวาฬน้อย -->
+          <button type="button" class="char-select-card" data-animal="whale">
+            <div class="char-sound-badge">&#128266; ฟังเสียง</div>
+            <div class="char-art-wrap">
+              <svg viewBox="0 0 120 100" fill="none">
+                <ellipse cx="60" cy="86" rx="36" ry="6" fill="rgba(14,90,117,0.14)"/>
+                <path d="M24 56 Q16 36 32 40 Q28 52 38 56 Z" fill="#4BA3E3"/>
+                <path d="M30 62 Q30 32 66 32 Q96 32 96 56 Q96 72 64 72 Q34 72 30 62 Z" fill="#5BB5F2"/>
+                <path d="M46 68 Q70 72 92 62 Q88 72 64 72 Z" fill="#E3F5FF"/>
+                <path d="M62 28 Q58 18 52 21 M64 28 Q68 18 74 21" stroke="#8BF2FF" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="82" cy="49" r="3.4" fill="#13293D"/>
+                <circle cx="83.2" cy="47.8" r="1.2" fill="#FFFFFF"/>
+                <ellipse cx="79" cy="56" rx="4.2" ry="2.4" fill="#FF9AA2" opacity="0.6"/>
+                <path d="M81 58 Q85 61 89 57" stroke="#13293D" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3>ลูกวาฬน้อย</h3>
+            <div class="char-trait">เสียงกังวาน พลังเยอะ</div>
+            <div class="char-food-tag">ของโปรด: ปลาตัวเล็ก</div>
+          </button>
+        </div>
+
+        <div class="char-actions">
+          <button type="button" class="secondary-btn" id="btn-back-login">&#8592; เปลี่ยนชื่อผู้เรียน</button>
+          <button type="button" class="primary-btn" id="btn-start-adventure">ดำน้ำเริ่มฝึกเปล่งเสียง &#9654;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ขั้นตอนที่ 3: หน้าฝึกเปล่งเสียง (HUD)
+         ========================================================= -->
     <section class="ui-layer hidden" id="game-ui">
       <header class="top-bar">
         <div class="target-card">
@@ -168,6 +228,9 @@
 
         <div class="right-tools">
           <div class="tool-row">
+            <button type="button" class="pill-btn profile-pill" id="btn-change-char" title="แตะเพื่อเปลี่ยนสัตว์ทะเล">
+              <span id="hud-animal-label">น้องเต่าทะเล</span>
+            </button>
             <button type="button" class="pill-btn profile-pill" id="btn-switch-user">
               <span id="hud-name">นักเรียน</span>
               <span class="star-badge" id="hud-stars">&#9733; 0</span>
@@ -297,13 +360,13 @@
     </div>
   </div>
 
+  <!-- โหลดไฟล์ระบบหลักท้ายหน้าเพื่อป้องกันปัญหาการค้าง -->
+  <script src="./app.js?v=6"></script>
   <script>
-    setTimeout(function () {
-      if (!window.__APP_READY__) {
-        var box = document.getElementById('js-error-box');
-        if (box) box.classList.remove('hidden');
-      }
-    }, 1200);
+    if (!window.__APP_READY__) {
+      var errBox = document.getElementById('js-error-box');
+      if (errBox) errBox.classList.remove('hidden');
+    }
   </script>
 </body>
 </html>
